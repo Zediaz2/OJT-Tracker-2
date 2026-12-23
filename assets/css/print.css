@@ -1,0 +1,25 @@
+@media print {
+    body {
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    .sidebar,
+    .mobile-topbar,
+    .sidebar-backdrop,
+    .toast-container,
+    .no-print {
+        display: none !important;
+    }
+
+    .app-shell {
+        display: block;
+        padding: 0;
+    }
+
+    .card {
+        box-shadow: none !important;
+        border-color: #ccc !important;
+        background: #fff !important;
+    }
+}

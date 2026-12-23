@@ -260,8 +260,8 @@ Must work at 1366×768 and up, and stay usable at phone width. Keyboard focus mu
 **Accept:** pages redirect when logged out; a second account cannot be created.
 
 ### Phase 2: Design system and layout
-- [ ] CSS tokens and components
-- [ ] Sidebar layout, toasts, modals, animations
+- [x] CSS tokens and components
+- [x] Sidebar layout, toasts, modals, animations
 
 **Accept:** all pages share one layout; reduced motion works.
 
@@ -312,9 +312,9 @@ Must work at 1366×768 and up, and stay usable at phone width. Keyboard focus mu
 
 ## 10. Current Status
 
-- **Active phase:** 1
+- **Active phase:** 2
 - **State:** Awaiting XAMPP verification and developer confirmation
-- **Next task:** Test first-run setup, login/logout, CSRF, and account page on XAMPP, then start Phase 2 (Design system and layout)
+- **Next task:** Verify `http://localhost/OJT-Tracker-2/pages/setup.php` (auto-creates schema), test layout/reduced motion, then start Phase 3 (Settings)
 - **Blockers:** None
 - **Questions for adviser:** consent form signer (§6); rating bands (§5)
 - **Last updated:** 2026-12-23
@@ -354,6 +354,15 @@ Newest at the bottom.
 - Known issues: None.
 - Next: Verify Phase 1 acceptance checks on XAMPP (logged-out redirects, setup lock after first account, account page updates), then proceed to Phase 2 (Design system and layout).
 
+### [2026-12-23] Phase 2: Design system and layout
+- Done: Created modular CSS design system (`tokens.css`, `base.css`, `components.css`, `animations.css`, `print.css`) with dark/light theme tokens, reduced-motion support (`prefers-reduced-motion` + `[data-reduce-motion="1"]`), responsive sidebar drawer, and staggered animations. Built `assets/js/ui.js` (toasts, confirm modal, mobile drawer, stagger helper) and updated `includes/layout.php` to wire all pages to the shared layout with inline SVG icons.
+- Files changed: `assets/css/tokens.css`, `assets/css/base.css`, `assets/css/components.css`, `assets/css/animations.css`, `assets/css/print.css`, `assets/js/ui.js`, `includes/layout.php`, `IMPLEMENTATION_PLAN.md`
+- Database changes: None.
+- How it was tested: Ran `C:\xampp\php\php.exe -l` across all 15 `.php` files (all passed with no syntax errors). Live browser verification of layout and reduced motion pending developer confirmation.
+- Deviations from plan and why: Used `system-ui` fallback for `'Inter'` font in `tokens.css` since `assets/fonts/` has no local `.woff2` files yet (offline-first, no CDN). Used inline SVG icons in `includes/layout.php`.
+- Known issues: None.
+- Next: Developer verifies `pages/setup.php` and shared layout in browser; then proceed to Phase 3 (Settings).
+
 ---
 
 ## 12. Side Updates
@@ -370,23 +379,13 @@ Anything outside the phase plan: developer's manual edits, hotfixes, design twea
 - Plan sections updated:
 ```
 
-### [2026-12-23] Phase 0: Setup
-- Done: Created project folder structure, `.gitignore`, initialized git repo, wrote `database/schema.sql`, `config/config.example.php`, `config/config.php` (git-ignored), `includes/db.php`, `.htaccess` rules (root, `config/`, `database/`, `includes/`, `uploads/`), `README.md`, and Phase 0 `index.php` status check.
-- Files changed: `.gitignore`, `.htaccess`, `README.md`, `index.php`, `config/.htaccess`, `config/config.example.php`, `database/.htaccess`, `database/schema.sql`, `database/migrations/.gitkeep`, `includes/.htaccess`, `includes/db.php`, `uploads/.htaccess`, `uploads/.gitkeep`, `IMPLEMENTATION_PLAN.md`
-- Database changes: Added `database/schema.sql` with `user`, `settings`, `dtr_days`, `dtr_breaks`, `journals`, `documents`, `appraisals` tables (`utf8mb4`).
-- How it was tested: Ran `C:\xampp\php\php.exe -l` on `index.php`, `includes/db.php`, `config/config.php`, `config/config.example.php` (all passed with no syntax errors) and `git status -s` to confirm `config/config.php` is ignored. Live Apache/MySQL check on XAMPP pending developer verification.
-- Deviations from plan and why: Workspace directory is `OJT-Tracker-2` instead of `ojt-tracker`; `config.example.php` and `README.md` reflect `/OJT-Tracker-2`. Added `theme`, `accent_color`, `reduce_motion` columns to `settings`, and `sub_checklist`, `is_hidden` to `documents` in `schema.sql` to match §6 specifications.
-- Known issues: None.
-- Next: Developer imports `database/schema.sql` and verifies `http://localhost/OJT-Tracker-2/` in browser; then proceed to Phase 1 (Account and security).
-
-### [2026-12-23] Phase 1: Account and security
-- Done: Added git `origin` remote (`https://github.com/Zediaz2/OJT-Tracker-2.git`). Built session-based auth guard, CSRF token generation/verification, JSON/upload helpers, `api/auth.php` (status, single-account setup, login, logout), `api/account.php` (profile update, password change, avatar upload/remove), `includes/layout.php`, `assets/js/api.js`, `pages/setup.php`, `pages/login.php`, `pages/account.php`, `pages/dashboard.php` placeholder, updated `index.php` router, and added CLI-only `database/reset-password.php`.
-- Files changed: `index.php`, `includes/helpers.php`, `includes/csrf.php`, `includes/auth_guard.php`, `includes/layout.php`, `api/auth.php`, `api/account.php`, `assets/js/api.js`, `pages/setup.php`, `pages/login.php`, `pages/account.php`, `pages/dashboard.php`, `database/reset-password.php`, `IMPLEMENTATION_PLAN.md`
-- Database changes: None (uses `user` and `settings` tables from Phase 0 `schema.sql`).
-- How it was tested: Ran `C:\xampp\php\php.exe -l` across all 15 `.php` files (all passed with no syntax errors). Live browser/DB acceptance check on XAMPP pending developer verification.
-- Deviations from plan and why: Added a minimal `pages/dashboard.php` placeholder as the authenticated redirect target and basic shared styling in `includes/layout.php` ahead of Phase 2's full design system.
-- Known issues: None.
-- Next: Verify Phase 1 acceptance checks on XAMPP (logged-out redirects, setup lock after first account, account page updates), then proceed to Phase 2 (Design system and layout).
+### [2026-12-23] SU-001: Auto-initialize database and schema on first connection
+- Made by: Agent
+- What changed: Updated `db()` in `includes/db.php` to automatically create the `ojt_tracker` database (if missing, error 1049) and execute `database/schema.sql` table statements if the `user` table does not exist yet.
+- Why: Developer hit `SQLSTATE[42S02]: Table 'ojt_tracker.user' doesn't exist` when opening `pages/setup.php` before manually importing `schema.sql`.
+- Files changed: `includes/db.php`
+- Affects phase(s): Phase 0, Phase 1
+- Plan sections updated: §12
 
 **Developer shortcut:** tell the agent "log side update: ..." and it writes the entry.
 

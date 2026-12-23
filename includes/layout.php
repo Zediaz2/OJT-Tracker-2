@@ -3,222 +3,64 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/auth_guard.php';
 
+function app_appearance_settings(): array
+{
+    $defaults = [
+        'theme'         => 'dark',
+        'accent_color'  => '#3B82F6',
+        'reduce_motion' => 0,
+    ];
+
+    try {
+        $stmt = db()->query('SELECT theme, accent_color, reduce_motion FROM `settings` WHERE id = 1 LIMIT 1');
+        $row = $stmt->fetch();
+        if (is_array($row)) {
+            return array_merge($defaults, $row);
+        }
+    } catch (Throwable $e) {
+        // Fallback to defaults before DB/settings are initialized
+    }
+
+    return $defaults;
+}
+
+function nav_icon(string $name): string
+{
+    $icons = [
+        'dashboard' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
+        'dtr'       => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>',
+        'journal'   => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+        'documents' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>',
+        'settings'  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+        'account'   => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    ];
+    return $icons[$name] ?? '';
+}
+
 function render_head(string $title): void
 {
     $csrf = e(csrf_token());
     $base = e(base_url());
+    $appearance = app_appearance_settings();
+    $theme = ($appearance['theme'] ?? 'dark') === 'light' ? 'light' : 'dark';
+    $reduceMotion = !empty($appearance['reduce_motion']) ? '1' : '0';
+    $accent = preg_match('/^#[0-9a-fA-F]{6}$/', (string) ($appearance['accent_color'] ?? ''))
+        ? (string) $appearance['accent_color']
+        : '#3B82F6';
     ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="<?= e($theme) ?>" data-reduce-motion="<?= e($reduceMotion) ?>" style="--accent: <?= e($accent) ?>;">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= $csrf ?>">
     <meta name="base-url" content="<?= $base ?>">
     <title><?= e($title) ?> — OJT Tracker</title>
-    <style>
-        :root {
-            color-scheme: dark;
-            --bg: #0A0F1F;
-            --surface: #0F1629;
-            --surface-2: #141D35;
-            --border: #1E2942;
-            --text: #E6EAF5;
-            --muted: #8591AD;
-            --accent: #3B82F6;
-            --accent-2: #8B5CF6;
-            --gradient: linear-gradient(135deg, #3B82F6, #8B5CF6);
-            --success: #22C55E;
-            --warning: #F59E0B;
-            --danger: #EF4444;
-            --radius-card: 12px;
-            --radius-input: 8px;
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background: var(--bg);
-            color: var(--text);
-            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-            line-height: 1.5;
-        }
-        a { color: var(--accent); text-decoration: none; }
-        a:hover { text-decoration: underline; }
-        :focus-visible {
-            outline: 2px solid var(--accent);
-            outline-offset: 2px;
-        }
-        .app-shell {
-            display: grid;
-            grid-template-columns: 240px 1fr;
-            min-height: 100vh;
-            gap: 20px;
-            padding: 20px;
-        }
-        .sidebar {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-card);
-            padding: 20px 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-        .brand {
-            font-weight: 700;
-            font-size: 1.05rem;
-            padding: 4px 10px 14px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 8px;
-            background: var(--gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 12px;
-            border-radius: var(--radius-input);
-            color: var(--muted);
-            font-size: 0.94rem;
-            font-weight: 500;
-        }
-        .nav-link:hover {
-            background: var(--surface-2);
-            color: var(--text);
-            text-decoration: none;
-        }
-        .nav-link.active {
-            background: var(--gradient);
-            color: #fff;
-        }
-        .nav-spacer { flex: 1; }
-        .main-content {
-            max-width: 980px;
-            width: 100%;
-        }
-        .page-header {
-            margin-bottom: 20px;
-        }
-        .page-header h1 {
-            margin: 0 0 4px;
-            font-size: 1.5rem;
-        }
-        .page-header p {
-            margin: 0;
-            color: var(--muted);
-            font-size: 0.95rem;
-        }
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-card);
-            padding: 22px;
-            margin-bottom: 18px;
-        }
-        .card h2 {
-            margin: 0 0 14px;
-            font-size: 1.1rem;
-        }
-        .grid-2 {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px;
-        }
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-bottom: 14px;
-        }
-        label {
-            font-size: 0.88rem;
-            color: var(--muted);
-            font-weight: 500;
-        }
-        input[type="text"],
-        input[type="email"],
-        input[type="password"],
-        input[type="file"] {
-            width: 100%;
-            padding: 10px 12px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-input);
-            color: var(--text);
-            font-size: 0.95rem;
-        }
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 10px 16px;
-            border-radius: var(--radius-input);
-            border: 1px solid transparent;
-            font-size: 0.94rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .btn-primary {
-            background: var(--gradient);
-            color: #fff;
-        }
-        .btn-secondary {
-            background: var(--surface-2);
-            border-color: var(--border);
-            color: var(--text);
-        }
-        .btn-danger {
-            background: rgba(239, 68, 68, 0.14);
-            border-color: rgba(239, 68, 68, 0.35);
-            color: var(--danger);
-        }
-        .btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-        .alert {
-            padding: 10px 14px;
-            border-radius: var(--radius-input);
-            font-size: 0.92rem;
-            margin-bottom: 14px;
-            display: none;
-        }
-        .alert.show { display: block; }
-        .alert.error {
-            background: rgba(239, 68, 68, 0.12);
-            border: 1px solid rgba(239, 68, 68, 0.35);
-            color: #FCA5A5;
-        }
-        .alert.success {
-            background: rgba(34, 197, 94, 0.12);
-            border: 1px solid rgba(34, 197, 94, 0.35);
-            color: #86EFAC;
-        }
-        .auth-wrap {
-            min-height: 100vh;
-            display: grid;
-            place-items: center;
-            padding: 24px;
-        }
-        .auth-card {
-            width: 100%;
-            max-width: 460px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-card);
-            padding: 28px;
-        }
-        .auth-card h1 { margin: 0 0 6px; font-size: 1.4rem; }
-        .auth-card .subtitle { margin: 0 0 20px; color: var(--muted); font-size: 0.94rem; }
-        @media (max-width: 768px) {
-            .app-shell { grid-template-columns: 1fr; }
-            .grid-2 { grid-template-columns: 1fr; }
-        }
-    </style>
+    <link rel="stylesheet" href="<?= e(base_url('assets/css/tokens.css')) ?>">
+    <link rel="stylesheet" href="<?= e(base_url('assets/css/base.css')) ?>">
+    <link rel="stylesheet" href="<?= e(base_url('assets/css/components.css')) ?>">
+    <link rel="stylesheet" href="<?= e(base_url('assets/css/animations.css')) ?>">
+    <link rel="stylesheet" href="<?= e(base_url('assets/css/print.css')) ?>" media="print">
 </head>
 <body>
     <?php
@@ -227,23 +69,93 @@ function render_head(string $title): void
 function render_app_start(string $title, string $activeNav = ''): void
 {
     render_head($title);
-    $navItems = [
-        'dashboard' => ['label' => 'Dashboard', 'href' => base_url('pages/dashboard.php')],
-        'account'   => ['label' => 'Account',   'href' => base_url('pages/account.php')],
+    $user = current_user();
+    $primaryNav = [
+        'dashboard' => ['label' => 'Dashboard',         'href' => base_url('pages/dashboard.php'), 'ready' => true],
+        'dtr'       => ['label' => 'Daily Time Record', 'href' => base_url('pages/dtr.php'),       'ready' => is_file(dirname(__DIR__) . '/pages/dtr.php')],
+        'journal'   => ['label' => 'Weekly Journal',    'href' => base_url('pages/journal.php'),   'ready' => is_file(dirname(__DIR__) . '/pages/journal.php')],
+        'documents' => ['label' => 'Documents',         'href' => base_url('pages/documents.php'), 'ready' => is_file(dirname(__DIR__) . '/pages/documents.php')],
     ];
+    $secondaryNav = [
+        'settings'  => ['label' => 'Settings',          'href' => base_url('pages/settings.php'),  'ready' => is_file(dirname(__DIR__) . '/pages/settings.php')],
+        'account'   => ['label' => 'Account',           'href' => base_url('pages/account.php'),   'ready' => true],
+    ];
+    $initials = $user
+        ? strtoupper(substr((string) $user['first_name'], 0, 1) . substr((string) $user['last_name'], 0, 1))
+        : 'U';
+    $avatarUrl = ($user && !empty($user['avatar_path'])) ? base_url((string) $user['avatar_path']) : '';
     ?>
+    <header class="mobile-topbar no-print">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <span class="brand-mark">OT</span>
+            <span class="brand-text">OJT Tracker</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="mobileMenuBtn" aria-expanded="false" aria-controls="appSidebar">
+            Menu
+        </button>
+    </header>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
     <div class="app-shell">
-        <aside class="sidebar" aria-label="Main navigation">
-            <div class="brand">OJT Tracker</div>
-            <?php foreach ($navItems as $key => $item): ?>
-                <a class="nav-link <?= $activeNav === $key ? 'active' : '' ?>" href="<?= e($item['href']) ?>">
-                    <?= e($item['label']) ?>
-                </a>
-            <?php endforeach; ?>
+        <aside class="sidebar no-print" id="appSidebar" aria-label="Main navigation">
+            <div class="sidebar-brand">
+                <span class="brand-mark">OT</span>
+                <span class="brand-text">OJT Tracker</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <?php foreach ($primaryNav as $key => $item): ?>
+                    <?php if ($item['ready']): ?>
+                        <a class="nav-link <?= $activeNav === $key ? 'active' : '' ?>" href="<?= e($item['href']) ?>">
+                            <?= nav_icon($key) ?>
+                            <span><?= e($item['label']) ?></span>
+                        </a>
+                    <?php else: ?>
+                        <span class="nav-link" style="opacity:0.45;cursor:not-allowed;" title="Available in a later phase">
+                            <?= nav_icon($key) ?>
+                            <span><?= e($item['label']) ?></span>
+                        </span>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+
+                <div class="sidebar-divider"></div>
+
+                <?php foreach ($secondaryNav as $key => $item): ?>
+                    <?php if ($item['ready']): ?>
+                        <a class="nav-link <?= $activeNav === $key ? 'active' : '' ?>" href="<?= e($item['href']) ?>">
+                            <?= nav_icon($key) ?>
+                            <span><?= e($item['label']) ?></span>
+                        </a>
+                    <?php else: ?>
+                        <span class="nav-link" style="opacity:0.45;cursor:not-allowed;" title="Available in a later phase">
+                            <?= nav_icon($key) ?>
+                            <span><?= e($item['label']) ?></span>
+                        </span>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </nav>
+
             <div class="nav-spacer"></div>
+
+            <?php if ($user): ?>
+                <div class="sidebar-user">
+                    <div class="sidebar-avatar">
+                        <?php if ($avatarUrl !== ''): ?>
+                            <img src="<?= e($avatarUrl) ?>" alt="Avatar">
+                        <?php else: ?>
+                            <?= e($initials) ?>
+                        <?php endif; ?>
+                    </div>
+                    <div class="sidebar-user-meta">
+                        <div class="sidebar-user-name"><?= e($user['first_name'] . ' ' . $user['last_name']) ?></div>
+                        <div class="sidebar-user-role">Student Trainee</div>
+                    </div>
+                </div>
+            <?php endif; ?>
+
             <button type="button" class="btn btn-secondary" id="logoutBtn" style="width:100%;">Log out</button>
         </aside>
-        <main class="main-content">
+        <main class="main-content page-animate">
     <?php
 }
 
@@ -254,6 +166,10 @@ function render_app_end(array $scripts = []): void
     </div>
     <script type="module">
         import { apiPost } from '<?= e(base_url('assets/js/api.js')) ?>';
+        import { initLayout, toast } from '<?= e(base_url('assets/js/ui.js')) ?>';
+
+        initLayout();
+
         const logoutBtn = document.getElementById('logoutBtn');
         if (logoutBtn) {
             logoutBtn.addEventListener('click', async () => {
@@ -263,7 +179,7 @@ function render_app_end(array $scripts = []): void
                     window.location.href = data.redirect || '<?= e(base_url('pages/login.php')) ?>';
                 } catch (err) {
                     logoutBtn.disabled = false;
-                    alert(err.message || 'Logout failed.');
+                    toast(err.message || 'Logout failed.', 'error');
                 }
             });
         }
