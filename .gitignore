@@ -1,0 +1,17 @@
+# Sensitive config & personal uploads
+config/config.php
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep
+
+# Database dumps
+*.sql.gz
+*.dump
+database/backups/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

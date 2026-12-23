@@ -1,0 +1,11 @@
+Options -Indexes
+
+# Restrict access to localhost only
+Require local
+
+# Block direct browser access to sensitive directories and documentation
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(config|database|includes|\.git)(/|$) - [F,L]
+    RewriteRule ^(IMPLEMENTATION_PLAN\.md|AGENTS\.md|README\.md|\.gitignore)$ - [F,L]
+</IfModule>
