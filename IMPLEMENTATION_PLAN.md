@@ -253,9 +253,9 @@ Must work at 1366×768 and up, and stay usable at phone width. Keyboard focus mu
 **Accept:** app loads at `http://localhost/ojt-tracker/`; database connects; config is not readable in the browser.
 
 ### Phase 1: Account and security
-- [ ] First-run setup, login, logout
-- [ ] Session guard, CSRF
-- [ ] Account page
+- [x] First-run setup, login, logout
+- [x] Session guard, CSRF
+- [x] Account page
 
 **Accept:** pages redirect when logged out; a second account cannot be created.
 
@@ -312,9 +312,9 @@ Must work at 1366×768 and up, and stay usable at phone width. Keyboard focus mu
 
 ## 10. Current Status
 
-- **Active phase:** 0
+- **Active phase:** 1
 - **State:** Awaiting XAMPP verification and developer confirmation
-- **Next task:** Import `database/schema.sql`, verify `http://localhost/OJT-Tracker-2/` and `config/config.php` 403 block, then start Phase 1
+- **Next task:** Test first-run setup, login/logout, CSRF, and account page on XAMPP, then start Phase 2 (Design system and layout)
 - **Blockers:** None
 - **Questions for adviser:** consent form signer (§6); rating bands (§5)
 - **Last updated:** 2026-12-23
@@ -345,6 +345,15 @@ Newest at the bottom.
 - Known issues: None.
 - Next: Developer imports `database/schema.sql` and verifies `http://localhost/OJT-Tracker-2/` in browser; then proceed to Phase 1 (Account and security).
 
+### [2026-12-23] Phase 1: Account and security
+- Done: Added git `origin` remote (`https://github.com/Zediaz2/OJT-Tracker-2.git`). Built session-based auth guard, CSRF token generation/verification, JSON/upload helpers, `api/auth.php` (status, single-account setup, login, logout), `api/account.php` (profile update, password change, avatar upload/remove), `includes/layout.php`, `assets/js/api.js`, `pages/setup.php`, `pages/login.php`, `pages/account.php`, `pages/dashboard.php` placeholder, updated `index.php` router, and added CLI-only `database/reset-password.php`.
+- Files changed: `index.php`, `includes/helpers.php`, `includes/csrf.php`, `includes/auth_guard.php`, `includes/layout.php`, `api/auth.php`, `api/account.php`, `assets/js/api.js`, `pages/setup.php`, `pages/login.php`, `pages/account.php`, `pages/dashboard.php`, `database/reset-password.php`, `IMPLEMENTATION_PLAN.md`
+- Database changes: None (uses `user` and `settings` tables from Phase 0 `schema.sql`).
+- How it was tested: Ran `C:\xampp\php\php.exe -l` across all 15 `.php` files (all passed with no syntax errors). Live browser/DB acceptance check on XAMPP pending developer verification.
+- Deviations from plan and why: Added a minimal `pages/dashboard.php` placeholder as the authenticated redirect target and basic shared styling in `includes/layout.php` ahead of Phase 2's full design system.
+- Known issues: None.
+- Next: Verify Phase 1 acceptance checks on XAMPP (logged-out redirects, setup lock after first account, account page updates), then proceed to Phase 2 (Design system and layout).
+
 ---
 
 ## 12. Side Updates
@@ -369,6 +378,15 @@ Anything outside the phase plan: developer's manual edits, hotfixes, design twea
 - Deviations from plan and why: Workspace directory is `OJT-Tracker-2` instead of `ojt-tracker`; `config.example.php` and `README.md` reflect `/OJT-Tracker-2`. Added `theme`, `accent_color`, `reduce_motion` columns to `settings`, and `sub_checklist`, `is_hidden` to `documents` in `schema.sql` to match §6 specifications.
 - Known issues: None.
 - Next: Developer imports `database/schema.sql` and verifies `http://localhost/OJT-Tracker-2/` in browser; then proceed to Phase 1 (Account and security).
+
+### [2026-12-23] Phase 1: Account and security
+- Done: Added git `origin` remote (`https://github.com/Zediaz2/OJT-Tracker-2.git`). Built session-based auth guard, CSRF token generation/verification, JSON/upload helpers, `api/auth.php` (status, single-account setup, login, logout), `api/account.php` (profile update, password change, avatar upload/remove), `includes/layout.php`, `assets/js/api.js`, `pages/setup.php`, `pages/login.php`, `pages/account.php`, `pages/dashboard.php` placeholder, updated `index.php` router, and added CLI-only `database/reset-password.php`.
+- Files changed: `index.php`, `includes/helpers.php`, `includes/csrf.php`, `includes/auth_guard.php`, `includes/layout.php`, `api/auth.php`, `api/account.php`, `assets/js/api.js`, `pages/setup.php`, `pages/login.php`, `pages/account.php`, `pages/dashboard.php`, `database/reset-password.php`, `IMPLEMENTATION_PLAN.md`
+- Database changes: None (uses `user` and `settings` tables from Phase 0 `schema.sql`).
+- How it was tested: Ran `C:\xampp\php\php.exe -l` across all 15 `.php` files (all passed with no syntax errors). Live browser/DB acceptance check on XAMPP pending developer verification.
+- Deviations from plan and why: Added a minimal `pages/dashboard.php` placeholder as the authenticated redirect target and basic shared styling in `includes/layout.php` ahead of Phase 2's full design system.
+- Known issues: None.
+- Next: Verify Phase 1 acceptance checks on XAMPP (logged-out redirects, setup lock after first account, account page updates), then proceed to Phase 2 (Design system and layout).
 
 **Developer shortcut:** tell the agent "log side update: ..." and it writes the entry.
 
