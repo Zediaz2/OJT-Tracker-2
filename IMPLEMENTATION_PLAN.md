@@ -514,6 +514,22 @@ Anything outside the phase plan: developer's manual edits, hotfixes, design twea
 - Affects phase(s): Phase 5
 - Plan sections updated: §12
 
+### [2026-12-25] SU-011: Style file-picker buttons and standardize hover/link button states
+- Made by: Agent
+- What changed: Added `input[type="file"]::file-selector-button` styling, removed link underlines on `a.btn:hover`, and added consistent `:hover:not(:disabled)` states for `.btn-primary`, `.btn-secondary`, and `.btn-danger` in `assets/css/components.css`.
+- Why: Native browser "Choose File" buttons and link-styled buttons appeared inconsistent with the app's button design system.
+- Files changed: `assets/css/components.css`, `IMPLEMENTATION_PLAN.md`
+- Affects phase(s): Phase 2
+- Plan sections updated: §12
+
+### [2026-12-25] SU-012: Write complete setup and user guide in README.md
+- Made by: Agent
+- What changed: Expanded `README.md` with step-by-step XAMPP setup instructions for a fresh laptop, guidance for every module (Dashboard, DTR, Weekly Journal + RTE + Photos + PDF export, Documents, Account/Settings modals, CLI password reset, Backup & Restore), and a checklist before sharing the project folder.
+- Why: Developer requested a clear setup and user guide for his girlfriend to run the system on her own laptop.
+- Files changed: `README.md`, `IMPLEMENTATION_PLAN.md`
+- Affects phase(s): Phase 0, Phase 8
+- Plan sections updated: §12
+
 **Developer shortcut:** tell the agent "log side update: ..." and it writes the entry.
 
 ---

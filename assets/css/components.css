@@ -51,6 +51,32 @@ textarea:focus {
     border-color: var(--accent);
 }
 
+input[type="file"] {
+    padding: 6px 8px;
+    font-size: 0.86rem;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button {
+    margin-right: 10px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+input[type="file"]::file-selector-button:hover {
+    border-color: var(--accent);
+    background: var(--surface);
+}
+
 .btn {
     display: inline-flex;
     align-items: center;
@@ -62,8 +88,14 @@ textarea:focus {
     font-family: inherit;
     font-size: 0.92rem;
     font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
     cursor: pointer;
-    transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+    transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+a.btn:hover {
+    text-decoration: none;
 }
 
 .btn-sm {
@@ -76,16 +108,30 @@ textarea:focus {
     color: #fff;
 }
 
+.btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
 .btn-secondary {
     background: var(--surface-2);
     border-color: var(--border);
     color: var(--text);
 }
 
+.btn-secondary:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--surface);
+}
+
 .btn-danger {
     background: rgba(239, 68, 68, 0.14);
     border-color: rgba(239, 68, 68, 0.35);
     color: var(--danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: var(--danger);
 }
 
 .btn:disabled {
