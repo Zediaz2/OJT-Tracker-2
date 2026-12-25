@@ -97,6 +97,17 @@ function ensure_schema_initialized(PDO $pdo): void
                 }
             }
         }
+        $titleCol = $pdo->query("SHOW COLUMNS FROM `journals` LIKE 'title'");
+        if (!$titleCol->fetchColumn()) {
+            $mig2 = dirname(__DIR__) . '/database/migrations/002_journal_title.sql';
+            if (is_file($mig2)) {
+                $mig2Sql = (string) file_get_contents($mig2);
+                $mig2Sql = preg_replace('/^--.*$/m', '', $mig2Sql);
+                if (trim((string) $mig2Sql) !== '') {
+                    $pdo->exec(trim((string) $mig2Sql));
+                }
+            }
+        }
         return;
     }
 

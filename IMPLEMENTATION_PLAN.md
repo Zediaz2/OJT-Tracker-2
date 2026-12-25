@@ -100,7 +100,7 @@ htdocs/ojt-tracker/
 | `settings` (one row) | campus, program, year_level, section, company, department, supervisor_name, supervisor_designation, required_hours, start_date, target_end_date, work_days, logo_path, journal_title, is_minor, has_training_fee, term |
 | `dtr_days` | id, work_date (unique), time_in, time_out, notes, is_manual, edit_reason |
 | `dtr_breaks` | id, dtr_day_id, break_start, break_end |
-| `journals` | id, week_start (unique), week_end, accomplishments, status (draft/final/signed), signed_scan_path |
+| `journals` | id, week_start (unique), week_end, title, accomplishments, status (draft/final/signed), signed_scan_path |
 | `journal_photos` | id, journal_id, file_path, caption, sort_order |
 | `documents` | id, code, name, category, required, applies_when, status, due_date, completed_date, file_path, notes, sort_order |
 | `appraisals` | id, quarter (1-4), rating, evaluation_date, file_path |
@@ -488,6 +488,30 @@ Anything outside the phase plan: developer's manual edits, hotfixes, design twea
 - Why: Developer requested Settings and Account to be modals instead of navigating to separate pages.
 - Files changed: `assets/js/app-modals.js`, `assets/css/components.css`, `assets/css/base.css`, `includes/layout.php`, `IMPLEMENTATION_PLAN.md`
 - Affects phase(s): Phase 1, Phase 2, Phase 3
+- Plan sections updated: §12
+
+### [2026-12-25] SU-008: Upgrade Weekly Journal to viewable cards, Rich Text Editor, and drag-and-drop photo zone
+- Made by: Agent
+- What changed: Added `title` column to `journals` (`database/schema.sql`, `database/migrations/002_journal_title.sql`, auto-migration in `includes/db.php`), `sanitize_journal_html()` in `includes/helpers.php`, `delete` + `photos` in `api/journal.php`, viewable journal cards + vanilla JS Rich Text Editor (`B/I/U`, alignment, lists, headings, clear formatting, import daily notes, autosave) + drag-and-drop documentation photo zone in `pages/journal.php`, `assets/js/journal.js`, `assets/css/components.css`, and sanitized HTML rendering in `pages/journal-print.php`.
+- Why: Developer requested viewable Weekly Journal cards like the previous OJT Tracker along with a Rich Text Editor and drag-and-drop photo attachment.
+- Files changed: `database/schema.sql`, `database/migrations/002_journal_title.sql`, `includes/db.php`, `includes/helpers.php`, `api/journal.php`, `pages/journal.php`, `assets/js/journal.js`, `assets/css/components.css`, `pages/journal-print.php`, `IMPLEMENTATION_PLAN.md`
+- Affects phase(s): Phase 5
+- Plan sections updated: §4, §12
+
+### [2026-12-25] SU-009: Restructure Weekly Journal into 2-column split workspace matching wireframe
+- Made by: Agent
+- What changed: Reorganized `pages/journal.php` and `assets/js/journal.js` into the requested 2-column split layout: Left column holds the Journal Editor (week/hours/status, title, Rich Text Editor, drag-and-drop photo attachment & live photo preview grid); Right top card holds Trainee info & Signed Hardcopy Scan; Right bottom card holds the scrollable Saved Weekly Journals cards list with Export/Edit/Delete actions.
+- Why: Developer provided a wireframe requesting a 2-column split workspace with no wasted whitespace.
+- Files changed: `pages/journal.php`, `assets/js/journal.js`, `IMPLEMENTATION_PLAN.md`
+- Affects phase(s): Phase 5
+- Plan sections updated: §12
+
+### [2026-12-25] SU-010: Allow removing uploaded signed hardcopy scan in Weekly Journal
+- Made by: Agent
+- What changed: Added `remove_scan` action in `api/journal.php` (deletes file from `uploads/journals/`, clears `signed_scan_path`, and reverts `signed` status to `draft`), added `#removeScanBtn` in `pages/journal.php`, and wired confirmation + removal in `assets/js/journal.js`.
+- Why: Developer requested the ability to remove a mistakenly uploaded signed hardcopy scan.
+- Files changed: `api/journal.php`, `pages/journal.php`, `assets/js/journal.js`, `IMPLEMENTATION_PLAN.md`
+- Affects phase(s): Phase 5
 - Plan sections updated: §12
 
 **Developer shortcut:** tell the agent "log side update: ..." and it writes the entry.

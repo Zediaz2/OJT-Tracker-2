@@ -8,6 +8,19 @@ function e(string|int|float|null $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function sanitize_journal_html(?string $html): string
+{
+    $raw = (string) $html;
+    if (trim($raw) === '') {
+        return '';
+    }
+    $clean = strip_tags($raw, '<p><br><b><strong><i><em><u><ul><ol><li><h1><h2><h3><h4><div><span>');
+    // Strip event handlers (on*=...) and javascript: URIs
+    $clean = (string) preg_replace('/\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $clean);
+    $clean = (string) preg_replace('/javascript\s*:/i', '', $clean);
+    return $clean;
+}
+
 function base_url(string $path = ''): string
 {
     $base = rtrim((string) (app_config()['app']['base_path'] ?? '/OJT-Tracker-2'), '/');

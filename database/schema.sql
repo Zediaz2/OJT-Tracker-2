@@ -84,6 +84,7 @@ CREATE TABLE IF NOT EXISTS `journals` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `week_start` DATE NOT NULL,
   `week_end` DATE NOT NULL,
+  `title` VARCHAR(200) NOT NULL DEFAULT '',
   `accomplishments` MEDIUMTEXT DEFAULT NULL,
   `status` ENUM('draft', 'final', 'signed') NOT NULL DEFAULT 'draft',
   `signed_scan_path` VARCHAR(255) DEFAULT NULL,

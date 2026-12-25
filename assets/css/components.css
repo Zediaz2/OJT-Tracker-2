@@ -281,3 +281,109 @@ tr:last-child td {
     justify-content: flex-end;
     gap: 10px;
 }
+
+/* Weekly Journal Cards & Rich Text Editor */
+.journal-card {
+    border-left: 3px solid var(--accent);
+    transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.journal-card:hover {
+    transform: translateY(-1px);
+}
+
+.journal-card-preview {
+    color: var(--text);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin: 10px 0;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.journal-card-preview p {
+    margin: 0 0 6px;
+}
+
+.journal-card-preview ul,
+.journal-card-preview ol {
+    margin: 4px 0 8px 20px;
+    padding: 0;
+}
+
+.rte-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-input);
+    background: var(--bg);
+    overflow: hidden;
+}
+
+.rte-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 10px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+}
+
+.rte-btn {
+    padding: 5px 9px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.rte-btn:hover {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+.rte-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border);
+    margin: 0 4px;
+}
+
+.rte-editor {
+    min-height: 240px;
+    max-height: 480px;
+    overflow-y: auto;
+    padding: 14px;
+    color: var(--text);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    outline: none;
+}
+
+.rte-editor:empty::before {
+    content: attr(data-placeholder);
+    color: var(--muted);
+    pointer-events: none;
+}
+
+.dropzone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-input);
+    padding: 22px 16px;
+    text-align: center;
+    background: var(--bg);
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+.dropzone:hover,
+.dropzone.dragover {
+    border-color: var(--accent);
+    background: var(--surface-2);
+}

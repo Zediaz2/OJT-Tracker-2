@@ -48,11 +48,19 @@ if ($method === 'GET') {
     if ($action === 'list') {
         $stmt = $pdo->query('SELECT * FROM `journals` ORDER BY week_start DESC');
         $rows = $stmt->fetchAll();
+        $pStmt = $pdo->prepare('SELECT id, file_path, caption FROM `journal_photos` WHERE journal_id = ? ORDER BY sort_order ASC, id ASC');
         foreach ($rows as &$r) {
             $dtr = journal_week_dtr_summary((string) $r['week_start'], (string) $r['week_end']);
             $r['working_hours_label'] = $dtr['total_label'];
             $r['working_minutes'] = $dtr['total_minutes'];
             $r['signed_scan_url'] = !empty($r['signed_scan_path']) ? base_url((string) $r['signed_scan_path']) : '';
+            $pStmt->execute([(int) $r['id']]);
+            $photos = $pStmt->fetchAll();
+            $r['photos'] = array_map(static fn(array $p): array => [
+                'id'      => (int) $p['id'],
+                'url'     => base_url((string) $p['file_path']),
+                'caption' => (string) ($p['caption'] ?? ''),
+            ], $photos);
         }
         unset($r);
         json_ok(['journals' => $rows]);
@@ -132,7 +140,8 @@ switch ($action) {
             json_error('week_start is required.');
         }
         [$weekStart, $weekEnd] = journal_week_bounds($rawStart);
-        $accomplishments = (string) ($body['accomplishments'] ?? '');
+        $title = trim((string) ($body['title'] ?? ''));
+        $accomplishments = sanitize_journal_html((string) ($body['accomplishments'] ?? ''));
         $status = (string) ($body['status'] ?? 'draft');
         if (!in_array($status, ['draft', 'final', 'signed'], true)) {
             json_error('Invalid journal status.');
@@ -143,11 +152,11 @@ switch ($action) {
         $existingId = $stmt->fetchColumn();
 
         if ($existingId) {
-            $upd = $pdo->prepare('UPDATE `journals` SET week_end = ?, accomplishments = ?, status = ? WHERE id = ?');
-            $upd->execute([$weekEnd, $accomplishments, $status, (int) $existingId]);
+            $upd = $pdo->prepare('UPDATE `journals` SET week_end = ?, title = ?, accomplishments = ?, status = ? WHERE id = ?');
+            $upd->execute([$weekEnd, $title, $accomplishments, $status, (int) $existingId]);
         } else {
-            $ins = $pdo->prepare('INSERT INTO `journals` (week_start, week_end, accomplishments, status) VALUES (?, ?, ?, ?)');
-            $ins->execute([$weekStart, $weekEnd, $accomplishments, $status]);
+            $ins = $pdo->prepare('INSERT INTO `journals` (week_start, week_end, title, accomplishments, status) VALUES (?, ?, ?, ?, ?)');
+            $ins->execute([$weekStart, $weekEnd, $title, $accomplishments, $status]);
         }
 
         $fetch = $pdo->prepare('SELECT * FROM `journals` WHERE week_start = ? LIMIT 1');
@@ -158,6 +167,34 @@ switch ($action) {
             'message' => 'Journal saved.',
             'journal' => $row,
         ]);
+
+    case 'delete':
+        $id = (int) ($body['id'] ?? 0);
+        if ($id <= 0) {
+            json_error('Invalid journal ID.');
+        }
+        $stmt = $pdo->prepare('SELECT signed_scan_path FROM `journals` WHERE id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        $scanPath = (string) ($stmt->fetchColumn() ?: '');
+        if ($scanPath !== '' && str_starts_with($scanPath, 'uploads/journals/')) {
+            $fullScan = dirname(__DIR__) . '/' . $scanPath;
+            if (is_file($fullScan)) {
+                @unlink($fullScan);
+            }
+        }
+        $pStmt = $pdo->prepare('SELECT file_path FROM `journal_photos` WHERE journal_id = ?');
+        $pStmt->execute([$id]);
+        foreach ($pStmt->fetchAll() as $p) {
+            $rel = (string) ($p['file_path'] ?? '');
+            if ($rel !== '' && str_starts_with($rel, 'uploads/journal_photos/')) {
+                $full = dirname(__DIR__) . '/' . $rel;
+                if (is_file($full)) {
+                    @unlink($full);
+                }
+            }
+        }
+        $pdo->prepare('DELETE FROM `journals` WHERE id = ?')->execute([$id]);
+        json_ok(['message' => 'Journal deleted.']);
 
     case 'upload_scan':
         $rawStart = trim((string) ($body['week_start'] ?? ''));
@@ -206,6 +243,35 @@ switch ($action) {
         json_ok([
             'message'         => 'Signed scan uploaded.',
             'signed_scan_url' => base_url($newPath),
+        ]);
+
+    case 'remove_scan':
+        $rawStart = trim((string) ($body['week_start'] ?? ''));
+        if ($rawStart === '') {
+            json_error('week_start is required.');
+        }
+        [$weekStart, $weekEnd] = journal_week_bounds($rawStart);
+
+        $stmt = $pdo->prepare('SELECT id, signed_scan_path, status FROM `journals` WHERE week_start = ? LIMIT 1');
+        $stmt->execute([$weekStart]);
+        $existing = $stmt->fetch();
+
+        if ($existing) {
+            $oldPath = (string) ($existing['signed_scan_path'] ?? '');
+            if ($oldPath !== '' && str_starts_with($oldPath, 'uploads/journals/')) {
+                $fullOld = dirname(__DIR__) . '/' . $oldPath;
+                if (is_file($fullOld)) {
+                    @unlink($fullOld);
+                }
+            }
+            $newStatus = $existing['status'] === 'signed' ? 'draft' : (string) $existing['status'];
+            $upd = $pdo->prepare('UPDATE `journals` SET signed_scan_path = NULL, status = ? WHERE id = ?');
+            $upd->execute([$newStatus, (int) $existing['id']]);
+        }
+
+        json_ok([
+            'message' => 'Signed scan removed.',
+            'status'  => $newStatus ?? 'draft',
         ]);
 
     case 'upload_photo':

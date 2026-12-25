@@ -146,10 +146,11 @@ if ($title === '') {
         }
         .accomplishments-body {
             padding: 10px;
-            white-space: pre-wrap;
             font-size: 10pt;
             line-height: 1.5;
         }
+        .accomplishments-body p { margin: 0 0 6px; }
+        .accomplishments-body ul, .accomplishments-body ol { margin: 4px 0 8px 18px; padding: 0; }
         .doc-footer {
             display: grid;
             grid-template-columns: 1fr 1fr 140px;
@@ -257,7 +258,7 @@ if ($title === '') {
                 <strong>Weekly Accomplishments</strong>
                 <small>List down the tasks performed, skills learned, and key accomplishments for the week.</small>
             </div>
-            <div class="accomplishments-body"><?= e($journal['accomplishments'] ?? '') ?></div>
+            <div class="accomplishments-body"><?= sanitize_journal_html($journal['accomplishments'] ?? '') ?></div>
         </div>
 
         <div class="doc-footer">
