@@ -93,7 +93,7 @@ switch ($action) {
         ];
 
         try {
-            $newPath = save_uploaded_file($_FILES['avatar'], 'avatars', $allowed, 2 * 1024 * 1024);
+            $newPath = save_uploaded_file($_FILES['avatar'], 'avatars', $allowed, 15 * 1024 * 1024);
         } catch (RuntimeException $e) {
             json_error($e->getMessage(), 400);
         }

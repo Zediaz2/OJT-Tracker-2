@@ -121,17 +121,10 @@ function render_app_start(string $title, string $activeNav = ''): void
                 <div class="sidebar-divider"></div>
 
                 <?php foreach ($secondaryNav as $key => $item): ?>
-                    <?php if ($item['ready']): ?>
-                        <a class="nav-link <?= $activeNav === $key ? 'active' : '' ?>" href="<?= e($item['href']) ?>">
-                            <?= nav_icon($key) ?>
-                            <span><?= e($item['label']) ?></span>
-                        </a>
-                    <?php else: ?>
-                        <span class="nav-link" style="opacity:0.45;cursor:not-allowed;" title="Available in a later phase">
-                            <?= nav_icon($key) ?>
-                            <span><?= e($item['label']) ?></span>
-                        </span>
-                    <?php endif; ?>
+                    <button type="button" class="nav-link <?= $activeNav === $key ? 'active' : '' ?>" data-open-modal="<?= e($key) ?>">
+                        <?= nav_icon($key) ?>
+                        <span><?= e($item['label']) ?></span>
+                    </button>
                 <?php endforeach; ?>
             </nav>
 
@@ -167,8 +160,22 @@ function render_app_end(array $scripts = []): void
     <script type="module">
         import { apiPost } from '<?= e(base_url('assets/js/api.js')) ?>';
         import { initLayout, toast } from '<?= e(base_url('assets/js/ui.js')) ?>';
+        import { openSettingsModal, openAccountModal } from '<?= e(base_url('assets/js/app-modals.js')) ?>';
 
         initLayout();
+
+        document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sidebar = document.getElementById('appSidebar');
+                const backdrop = document.getElementById('sidebarBackdrop');
+                sidebar?.classList.remove('open');
+                backdrop?.classList.remove('open');
+
+                const target = btn.getAttribute('data-open-modal');
+                if (target === 'settings') openSettingsModal();
+                if (target === 'account') openAccountModal();
+            });
+        });
 
         const logoutBtn = document.getElementById('logoutBtn');
         if (logoutBtn) {

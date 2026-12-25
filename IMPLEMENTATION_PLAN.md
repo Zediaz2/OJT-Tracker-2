@@ -101,6 +101,7 @@ htdocs/ojt-tracker/
 | `dtr_days` | id, work_date (unique), time_in, time_out, notes, is_manual, edit_reason |
 | `dtr_breaks` | id, dtr_day_id, break_start, break_end |
 | `journals` | id, week_start (unique), week_end, accomplishments, status (draft/final/signed), signed_scan_path |
+| `journal_photos` | id, journal_id, file_path, caption, sort_order |
 | `documents` | id, code, name, category, required, applies_when, status, due_date, completed_date, file_path, notes, sort_order |
 | `appraisals` | id, quarter (1-4), rating, evaluation_date, file_path |
 
@@ -266,36 +267,36 @@ Must work at 1366×768 and up, and stay usable at phone width. Keyboard focus mu
 **Accept:** all pages share one layout; reduced motion works.
 
 ### Phase 3: Settings
-- [ ] All settings fields, logo upload, journal header preview
+- [x] All settings fields, logo upload, journal header preview
 
 **Accept:** values persist after restart; invalid uploads are rejected.
 
 ### Phase 4: DTR
-- [ ] Punch state machine and API
-- [ ] History, manual correction, print, CSV
+- [x] Punch state machine and API
+- [x] History, manual correction, print, CSV
 
 **Accept:** 8:00 in, 12:00-13:00 break, 17:00 out = 8h 00m; invalid actions are refused; refresh keeps the current state.
 
 ### Phase 5: Weekly Journal
-- [ ] Editor, autosave, auto-fill, note import
-- [ ] A4 print layout
+- [x] Editor, autosave, auto-fill, note import
+- [x] A4 print layout
 
 **Accept:** printed PDF matches the STI template on one A4 page; hours match the DTR.
 
 ### Phase 6: Documents
-- [ ] Seed checklist, conditions, uploads, custom items
+- [x] Seed checklist, conditions, uploads, custom items
 
 **Accept:** switching minor/fee settings shows the right consent form; percentage is correct; uploaded files open only when logged in.
 
 ### Phase 7: Dashboard
-- [ ] All widgets, milestones, estimated end date, empty states
+- [x] All widgets, milestones, estimated end date, empty states
 
 **Accept:** every number matches its source module.
 
 ### Phase 8: Backup, polish, final test
-- [ ] Backup and restore
+- [x] Backup and restore
 - [ ] Full walkthrough in Chrome and Edge, responsive and keyboard check
-- [ ] Optional: light theme, grade estimate
+- [ ] Optional: light theme (implemented), grade estimate (pending adviser rating bands)
 
 **Accept:** restore into an empty database returns all data.
 
@@ -312,12 +313,12 @@ Must work at 1366×768 and up, and stay usable at phone width. Keyboard focus mu
 
 ## 10. Current Status
 
-- **Active phase:** 2
-- **State:** Awaiting XAMPP verification and developer confirmation
-- **Next task:** Verify `http://localhost/OJT-Tracker-2/pages/setup.php` (auto-creates schema), test layout/reduced motion, then start Phase 3 (Settings)
+- **Active phase:** 8
+- **State:** All modules implemented; awaiting developer walkthrough & final confirmation
+- **Next task:** Run full walkthrough in Chrome/Edge, test backup/restore, and confirm Phases 3–8
 - **Blockers:** None
 - **Questions for adviser:** consent form signer (§6); rating bands (§5)
-- **Last updated:** 2026-12-23
+- **Last updated:** 2026-12-25
 
 ---
 
@@ -363,6 +364,60 @@ Newest at the bottom.
 - Known issues: None.
 - Next: Developer verifies `pages/setup.php` and shared layout in browser; then proceed to Phase 3 (Settings).
 
+### [2026-12-25] Phase 3: Settings
+- Done: Built `api/settings.php` (GET/POST save, logo upload with MIME/size/200x80 min dimension validation, logo removal), `pages/settings.php` (OJT details, journal profile, live journal header preview, document conditions, appearance settings), and `assets/js/settings.js` (live theme/accent/reduce-motion/header preview and async saves).
+- Files changed: `api/settings.php`, `pages/settings.php`, `assets/js/settings.js`, `IMPLEMENTATION_PLAN.md`
+- Database changes: None (uses `settings` table from `schema.sql`).
+- How it was tested: Ran `C:\xampp\php\php.exe -l` across all 17 `.php` files (all passed with no syntax errors). Live persistence and upload validation check on XAMPP pending developer verification.
+- Deviations from plan and why: Data backup/restore card shows a Phase 8 placeholder since backup/restore is scheduled in Phase 8.
+- Known issues: None.
+- Next: Developer verifies Settings persistence and invalid upload rejection on XAMPP; then proceed to Phase 4 (DTR).
+
+### [2026-12-25] Phase 4: DTR
+- Done: Built `includes/dtr_helpers.php` (Asia/Manila time helpers, state machine `not_timed_in`/`working`/`on_break`/`timed_out`/`incomplete`, break subtraction, summary stats), `api/dtr.php` (GET state/list/CSV export, POST time_in/break_start/break_end/time_out/update_notes/save_manual/delete_day with state guards and required edit reason), `pages/dtr.php`, and `assets/js/dtr.js` (live clock, timer, confirmation on Time Out, month filter, print, CSV export, manual entry/edit modal).
+- Files changed: `includes/dtr_helpers.php`, `api/dtr.php`, `pages/dtr.php`, `assets/js/dtr.js`, `IMPLEMENTATION_PLAN.md`
+- Database changes: None (uses `dtr_days` and `dtr_breaks` from `schema.sql`).
+- How it was tested: Ran `C:\xampp\php\php.exe -l` on `includes/dtr_helpers.php`, `api/dtr.php`, and `pages/dtr.php` (all passed with no syntax errors). Live XAMPP browser verification pending.
+- Deviations from plan and why: Extracted `includes/dtr_helpers.php` so Phase 5 (Weekly Journal) and Phase 7 (Dashboard) can reuse DTR calculations without duplication.
+- Known issues: None.
+- Next: Proceed to Phase 5 (Weekly Journal).
+
+### [2026-12-25] Phase 5: Weekly Journal
+- Done: Built `api/journal.php` (week bounds Mon-Sun, DTR hours & daily notes aggregation, save/autosave, signed scan upload), `pages/journal.php` & `assets/js/journal.js` (auto-filled trainee/school/company/hours, Import daily notes button, debounced autosave with status badge, A4 overflow warning, Draft/Final/Signed workflow), and `pages/journal-print.php` (A4 portrait print layout matching STI FT-CRD-167-00).
+- Files changed: `api/journal.php`, `pages/journal.php`, `assets/js/journal.js`, `pages/journal-print.php`, `IMPLEMENTATION_PLAN.md`
+- Database changes: None (uses `journals` table from `schema.sql`).
+- How it was tested: Ran `C:\xampp\php\php.exe -l` on `api/journal.php`, `pages/journal.php`, and `pages/journal-print.php` (all passed with no syntax errors). Live XAMPP browser/PDF check pending.
+- Deviations from plan and why: None.
+- Known issues: None.
+- Next: Proceed to Phase 6 (Documents).
+
+### [2026-12-25] Phase 6: Documents
+- Done: Built `includes/documents_helpers.php` (auto-seeding all Pre-OJT, During, After STI items including conditional minor/fee consent forms, Weekly Journals auto-count, Integration Paper sub-checklist, and completion percentage), `uploads/documents/.htaccess` + auth-gated `api/file.php` so uploaded files open only when logged in, `api/documents.php` (status updates, custom items, edit, hide/show, sub-checklist toggle, file upload), `pages/documents.php`, and `assets/js/documents.js`.
+- Files changed: `includes/documents_helpers.php`, `uploads/documents/.htaccess`, `api/file.php`, `api/documents.php`, `pages/documents.php`, `assets/js/documents.js`, `IMPLEMENTATION_PLAN.md`
+- Database changes: None (uses `documents` table from `schema.sql`).
+- How it was tested: Ran `C:\xampp\php\php.exe -l` on `includes/documents_helpers.php`, `api/file.php`, `api/documents.php`, and `pages/documents.php` (all passed with no syntax errors). Live XAMPP browser check pending.
+- Deviations from plan and why: Added `api/file.php` and `uploads/documents/.htaccess` (`Require all denied`) to enforce authenticated-only access to uploaded document files.
+- Known issues: None.
+- Next: Proceed to Phase 7 (Dashboard).
+
+### [2026-12-25] Phase 7: Dashboard
+- Done: Built `api/dashboard.php` (hours progress, estimated end date using avg daily hours and selected work days, quarterly appraisal milestones, 6-week hours chart, journal current/missing weeks, document completion & next pending items, recent DTR), `pages/dashboard.php`, and `assets/js/dashboard.js` (animated SVG progress ring, live today status & quick punch buttons, CSS bar chart, empty states).
+- Files changed: `api/dashboard.php`, `pages/dashboard.php`, `assets/js/dashboard.js`, `IMPLEMENTATION_PLAN.md`
+- Database changes: None.
+- How it was tested: Ran `C:\xampp\php\php.exe -l` on `api/dashboard.php` and `pages/dashboard.php` (all passed with no syntax errors). Live XAMPP browser check pending.
+- Deviations from plan and why: None.
+- Known issues: None.
+- Next: Proceed to Phase 8 (Backup, polish, final test).
+
+### [2026-12-25] Phase 8: Backup, polish, final test
+- Done: Built `api/backup.php` (full ZIP export of all 7 database tables + `uploads/` files, and transactional ZIP restore with `PharData` fallback when `ext-zip` is disabled in XAMPP), wired Download Backup & Restore with confirmation modal in `pages/settings.php` and `assets/js/settings.js`.
+- Files changed: `api/backup.php`, `pages/settings.php`, `assets/js/settings.js`, `IMPLEMENTATION_PLAN.md`
+- Database changes: None.
+- How it was tested: Checked `php -m` (`Phar` and `zlib` enabled; `zip` not enabled, hence `PharData` fallback) and ran `C:\xampp\php\php.exe -l` across all 29 `.php` files (all passed with no syntax errors). Live Chrome/Edge walkthrough and restore test pending developer confirmation.
+- Deviations from plan and why: Used `PharData` (`Phar::ZIP`) fallback alongside `ZipArchive` because `ext-zip` is not enabled in the local XAMPP PHP build. Grade estimate left unbuilt pending OJT Adviser confirmation on rating bands (§5).
+- Known issues: `.git/index.lock` returned Permission denied from the sandbox during Phase 3 commit; developer should commit Phases 3–8 locally.
+- Next: Developer performs full walkthrough in Chrome/Edge, tests backup/restore, and confirms completion.
+
 ---
 
 ## 12. Side Updates
@@ -385,6 +440,54 @@ Anything outside the phase plan: developer's manual edits, hotfixes, design twea
 - Why: Developer hit `SQLSTATE[42S02]: Table 'ojt_tracker.user' doesn't exist` when opening `pages/setup.php` before manually importing `schema.sql`.
 - Files changed: `includes/db.php`
 - Affects phase(s): Phase 0, Phase 1
+- Plan sections updated: §12
+
+### [2026-12-25] SU-002: Fix PHP TypeError truncating Settings page
+- Made by: Agent
+- What changed: Widened `e()` in `includes/helpers.php` to accept `string|int|float|null`, cast `$dayLabels` key to `(string)` in `pages/settings.php`, and added a top-right `Save Settings` button in the Settings page header.
+- Why: PHP converts numeric string array keys (`'1'..'7'`) to `int`, which caused `e($num)` under `strict_types=1` to throw a fatal `TypeError` right at the Work Days checkboxes, cutting off the rest of `pages/settings.php` including the Save Settings button.
+- Files changed: `includes/helpers.php`, `pages/settings.php`
+- Affects phase(s): Phase 3
+- Plan sections updated: §12
+
+### [2026-12-25] SU-003: Move logo upload into Journal Profile card with instant preview & Save integration
+- Made by: Agent
+- What changed: Moved `#logoInput`, `#logoUploadBtn`, and `#logoRemoveBtn` directly under the Live Journal Header Preview in `pages/settings.php`, added instant local preview on file selection in `assets/js/settings.js`, and ensured clicking either `Upload Logo` or `Save Settings` uploads a selected logo file.
+- Why: Selecting a logo and clicking `Save Settings` previously did not upload the logo because the logo form was separate and below the Save Settings button.
+- Files changed: `pages/settings.php`, `assets/js/settings.js`
+- Affects phase(s): Phase 3
+- Plan sections updated: §12
+
+### [2026-12-25] SU-004: Add Weekly Journal photo attachments with print-ready A4 layout
+- Made by: Agent
+- What changed: Added `journal_photos` table (`database/schema.sql`, `database/migrations/001_journal_photos.sql`, auto-migration in `includes/db.php`, backup list in `api/backup.php`), photo upload/caption/delete endpoints in `api/journal.php`, photo upload & caption UI in `pages/journal.php` & `assets/js/journal.js`, and a dedicated 2-column A4 Photo Documentation print sheet (`72mm` height, `object-fit: contain`, `break-inside: avoid`) in `pages/journal-print.php`.
+- Why: Developer requested attaching photos to the Weekly Journal at proper sizes so they are clearly visible when printed to hardcopy.
+- Files changed: `database/schema.sql`, `database/migrations/001_journal_photos.sql`, `includes/db.php`, `api/backup.php`, `api/journal.php`, `pages/journal.php`, `assets/js/journal.js`, `pages/journal-print.php`, `IMPLEMENTATION_PLAN.md`
+- Affects phase(s): Phase 5, Phase 8
+- Plan sections updated: §4, §12
+
+### [2026-12-25] SU-005: Increase avatar upload size limit to 15 MB
+- Made by: Agent
+- What changed: Updated `save_uploaded_file()` max bytes in `api/account.php` (`upload_avatar`) from 2 MB to 15 MB (`15 * 1024 * 1024`).
+- Why: Developer requested a 15 MB avatar upload limit.
+- Files changed: `api/account.php`, `IMPLEMENTATION_PLAN.md`
+- Affects phase(s): Phase 1
+- Plan sections updated: §12
+
+### [2026-12-25] SU-006: Expand app shell to full width and tighten page spacing
+- Made by: Agent
+- What changed: Removed the `1480px` max-width cap on `.app-shell` in `assets/css/base.css` and tightened outer padding, grid gaps, and card padding/margins in `assets/css/base.css` and `assets/css/components.css`.
+- Why: Wide-screen views showed excessive empty margins around the layout.
+- Files changed: `assets/css/base.css`, `assets/css/components.css`, `IMPLEMENTATION_PLAN.md`
+- Affects phase(s): Phase 2
+- Plan sections updated: §12
+
+### [2026-12-25] SU-007: Open Settings and Account as modals from the sidebar
+- Made by: Agent
+- What changed: Created `assets/js/app-modals.js` (`openSettingsModal()`, `openAccountModal()`), added `.modal-dialog.modal-lg` scrollable modal styling in `assets/css/components.css`, styled `button.nav-link` in `assets/css/base.css`, and updated `includes/layout.php` so clicking Settings or Account in the sidebar opens them as modals over the current page.
+- Why: Developer requested Settings and Account to be modals instead of navigating to separate pages.
+- Files changed: `assets/js/app-modals.js`, `assets/css/components.css`, `assets/css/base.css`, `includes/layout.php`, `IMPLEMENTATION_PLAN.md`
+- Affects phase(s): Phase 1, Phase 2, Phase 3
 - Plan sections updated: §12
 
 **Developer shortcut:** tell the agent "log side update: ..." and it writes the entry.

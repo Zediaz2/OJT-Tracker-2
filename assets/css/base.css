@@ -43,17 +43,16 @@ code {
 .app-shell {
     display: grid;
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-    gap: 20px;
-    padding: 20px;
+    gap: 16px;
+    padding: 16px;
     min-height: 100vh;
-    max-width: 1480px;
-    margin: 0 auto;
+    width: 100%;
 }
 
 .sidebar {
     position: sticky;
-    top: 20px;
-    height: calc(100vh - 40px);
+    top: 16px;
+    height: calc(100vh - 32px);
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
@@ -118,6 +117,15 @@ code {
     font-weight: 500;
     z-index: 1;
     transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+button.nav-link {
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
 }
 
 .nav-link svg {
@@ -198,9 +206,9 @@ code {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 16px;
+    gap: 14px;
     flex-wrap: wrap;
-    margin-bottom: 20px;
+    margin-bottom: 14px;
 }
 
 .page-header h1 {
@@ -218,19 +226,19 @@ code {
 .grid-2 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 14px;
 }
 
 .grid-3 {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    gap: 14px;
 }
 
 .grid-4 {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    gap: 14px;
 }
 
 /* Auth pages */

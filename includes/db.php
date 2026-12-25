@@ -85,6 +85,18 @@ function ensure_schema_initialized(PDO $pdo): void
 
     $stmt = $pdo->query("SHOW TABLES LIKE 'user'");
     if ($stmt->fetchColumn()) {
+        // Ensure incremental migrations are applied if upgrading an existing DB
+        $jpCheck = $pdo->query("SHOW TABLES LIKE 'journal_photos'");
+        if (!$jpCheck->fetchColumn()) {
+            $mig = dirname(__DIR__) . '/database/migrations/001_journal_photos.sql';
+            if (is_file($mig)) {
+                $migSql = (string) file_get_contents($mig);
+                $migSql = preg_replace('/^--.*$/m', '', $migSql);
+                if (trim((string) $migSql) !== '') {
+                    $pdo->exec(trim((string) $migSql));
+                }
+            }
+        }
         return;
     }
 
